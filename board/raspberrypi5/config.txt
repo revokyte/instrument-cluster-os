@@ -30,3 +30,11 @@ dtoverlay=vc4-kms-dsi-ili9881-7inch,rotation=270,swapxy
 
 # Waveshare 7inch DSI LCD (C), 1024x600
 #dtoverlay=vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1
+
+# Waveshare 7inch DSI LCD (E), 1280x800 (SKU 29112), the panel of the DDU 10
+# case. Waveshare drives it with the 8.0" panel's mode (8_0_inch); its touch
+# runs over the DSI ribbon. The case mounts it upside down: rotation=180
+# turns the console only - the app draws straight to KMS and turns its own
+# picture and touch (revokyte's waveshare_7e profile), as it does for the
+# Touch Display 2.
+#dtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch,rotation=180

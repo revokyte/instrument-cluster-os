@@ -112,6 +112,16 @@ active `dtoverlay` line and rebooting; the change survives OTA but not a reflash
   touch I2C is not on the DSI ribbon but on a separate 4-pin cable wired to 5V
   and the I2C1 pins (GPIO 2/3) — the `i2c1` parameter reflects that wiring and
   is required.
+- **Waveshare 7inch DSI LCD (E)** (1280x800, SKU 29112; the DDU 10 case's panel) —
+  `dtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch,rotation=180`. Waveshare's
+  own line for this panel is `8_0_inch` (the driver's 1280x800 mode, shared
+  with the 8" and 10.1"); touch runs over the DSI ribbon. The case mounts it
+  upside down. `rotation=180` only sets the panel orientation the kernel
+  console honours: the app draws straight to KMS (`SDL_VIDEODRIVER=kmsdrm`),
+  which no overlay or `video=...,rotate=` reaches, so it turns its own picture
+  and touch (revokyte's `waveshare_7e` profile) — the same split as the Touch
+  Display 2, whose `rotation=270` is likewise for the console while the app
+  rotates on the GPU.
 
 On the Pi 5 all overlays attach to the CAM/DISP 1 connector by default; append
 `,dsi0` to use CAM/DISP 0 — except on the Waveshare 7" (C), where `,dsi0` must
@@ -120,7 +130,7 @@ order and both retarget the control I2C bus, so `,i2c1` must be last.
 
 No build change is needed to switch: the `.dtbo` is already on the FAT partition
 (`BR2_PACKAGE_RPI_FIRMWARE_INSTALL_DTB_OVERLAYS` copies the whole `overlays/` dir)
-and both kernels carry all three panel stacks — ILI9881C/Goodix,
+and both kernels carry all three panel stacks (the two Waveshare 7" panels share one) — ILI9881C/Goodix,
 panel-raspberrypi-touchscreen/TC358762/attiny-regulator/EDT-FT5x06, and
 panel-waveshare-dsi/Goodix — built in on the Pi 4 (`linux.config`), as modules
 on the Pi 5 (upstream `bcm2712_defconfig`, autoloaded when the overlay enables
@@ -130,7 +140,7 @@ too** — its probe swallows `devm_mipi_dsi_attach`'s EPROBE_DEFER (dev_errs but
 vc4's component master waits forever: no display card at all, black screen. As
 a module, udev loads it after vc4 is up and the attach succeeds first try —
 the same reason Raspberry Pi OS ships it as a module. The app auto-detects the panel by resolution (`display.py` in
-revokyte; 1024x600 maps to its `waveshare_7` profile), and
+revokyte; 1024x600 maps to its `waveshare_7` profile, 1280x800 to `waveshare_7e`), and
 `ota-health-check.sh` is deliberately panel-agnostic (`/dev/dri/*`, any input
 event device).
 
